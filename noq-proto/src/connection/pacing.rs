@@ -192,7 +192,10 @@ impl Pacer {
         }
         .max(1);
 
-        let capacity = rate_capacity(rate, mtu);
+        // Never below `MIN_BURST_SIZE` packets: at the low rate BBR estimates for an idle
+        // connection, a one-packet budget spreads a small flight (a handshake, a short
+        // response) over several pacing intervals.
+        let capacity = Ord::max(rate_capacity(rate, mtu), MIN_BURST_SIZE * u64::from(mtu));
         if capacity != self.capacity {
             self.capacity = capacity;
             // here we cap the number of bytes sent at once during a burst
@@ -862,7 +865,8 @@ mod tests {
         // burst the new rate cannot pay for.
         pacer.delay(rtt, true, u64::from(mtu), mtu, now, &slow);
 
-        let budget = rate_capacity(TEST_PACING_RATE / 10, mtu);
+        let budget =
+            rate_capacity(TEST_PACING_RATE / 10, mtu).max(MIN_BURST_SIZE * u64::from(mtu));
         assert_eq!(pacer.capacity, budget);
         assert!(
             pacer.tokens <= budget,
