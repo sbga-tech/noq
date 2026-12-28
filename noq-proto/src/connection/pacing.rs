@@ -302,11 +302,11 @@ const TARGET_BURST_INTERVAL: Duration = Duration::from_millis(2);
 
 /// Maximum period of traffic to batch together on a slow connection
 ///
-/// Takes precedence over [`MIN_BURST_SIZE`].
+/// Takes precedence over [`MIN_BURST_SIZE`], except when the controller reports a pacing rate.
 const MAX_BURST_INTERVAL: Duration = Duration::from_millis(10);
 
 /// Minimum number of datagrams to batch together, so long as we won't have to wait for more than
-/// [`MAX_BURST_INTERVAL`]
+/// [`MAX_BURST_INTERVAL`]; when the controller reports a pacing rate, always at least this many.
 const MIN_BURST_SIZE: u64 = 10;
 
 /// Creating 256 packets took 1ms in a benchmark, so larger bursts don't make sense.
